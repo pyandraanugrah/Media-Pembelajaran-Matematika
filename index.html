@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media Matematika</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ocean: #0077b6;
+    --ocean-light: #00b4d8;
+    --ocean-pale: #caf0f8;
+    --sand: #f4a261;
+    --sand-light: #ffd166;
+    --island: #2d6a4f;
+    --island-light: #52b788;
+    --sky: #e8f4fd;
+    --white: #ffffff;
+    --dark: #1a1a2e;
+    --coral: #e63946;
+    --purple: #7b2d8b;
+    --radius: 20px;
+    --shadow: 0 8px 32px rgba(0,119,182,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #e8f4fd 0%, #caf0f8 50%, #ade8f4 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* FLOATING ELEMENTS */
+  .float-bg {
+    position: fixed; pointer-events: none; z-index: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+  }
+  .bubble {
+    position: absolute; border-radius: 50%;
+    background: rgba(0,180,216,0.08);
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-100px) scale(1); opacity: 0; }
+  }
+
+  /* HEADER */
+  header {
+    position: relative; z-index: 10;
+    background: linear-gradient(135deg, var(--ocean) 0%, var(--ocean-light) 100%);
+    padding: 20px 30px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,119,182,0.3);
+  }
+  header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.3);
+    margin-bottom: 8px;
+  }
+  header h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(22px, 4vw, 36px);
+    color: white;
+    font-weight: 800;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+  header p {
+    color: rgba(255,255,255,0.85);
+    font-size: 14px; margin-top: 4px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    height: 8px;
+    margin-top: 16px;
+    overflow: hidden;
+    max-width: 400px; margin-left: auto; margin-right: auto;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--sand-light);
+    border-radius: 20px;
+    width: 0%;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* MAIN */
+  main {
+    position: relative; z-index: 5;
+    max-width: 900px; margin: 0 auto;
+    padding: 30px 20px 80px;
+  }
+
+  /* SECTIONS */
+  .section {
+    display: none;
+    animation: slideIn 0.5s ease forwards;
+  }
+  .section.active { display: block; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* CARD */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 30px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .card-ocean {
+    background: linear-gradient(135deg, #0077b6 0%, #0096c7 100%);
+    color: white;
+  }
+  .card-sand {
+    background: linear-gradient(135deg, #f4a261 0%, #ffd166 100%);
+    color: white;
+  }
+  .card-island {
+    background: linear-gradient(135deg, #2d6a4f 0%, #52b788 100%);
+    color: white;
+  }
+
+  .section-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ocean);
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .icon { font-size: 28px; }
+
+  .subtitle {
+    color: #666; font-size: 14px; margin-bottom: 20px;
+  }
+
+  /* STORY BOX */
+  .story-box {
+    background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+    border-left: 5px solid var(--ocean-light);
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--dark);
+    position: relative;
+    overflow: hidden;
+  }
+  .story-box::before {
+    content: '🚤';
+    position: absolute; right: 20px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 50px; opacity: 0.15;
+  }
+  .story-box strong { color: var(--ocean); }
+
+  /* INFO GRID */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .info-card {
+    background: var(--sky);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    border: 2px solid transparent;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .info-card:hover {
+    border-color: var(--ocean-light);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,119,182,0.15);
+  }
+  .info-card .emoji { font-size: 32px; margin-bottom: 6px; }
+  .info-card .label { font-size: 11px; color: #888; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .info-card .value { font-size: 18px; font-weight: 800; color: var(--ocean); margin-top: 2px; }
+  .info-card .unit { font-size: 11px; color: #999; }
+
+  /* MAP VISUAL */
+  .map-container {
+    background: linear-gradient(180deg, #87ceeb 0%, #87ceeb 30%, #006994 30%, #006994 100%);
+    border-radius: 18px;
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .map-container::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 29px,
+      rgba(255,255,255,0.05) 30px
+    ), repeating-linear-gradient(
+      90deg, transparent, transparent 29px,
+      rgba(255,255,255,0.05) 30px
+    );
+  }
+  .map-inner {
+    position: relative; z-index: 2;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .map-islands {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 500px;
+    position: relative;
+  }
+  .island-point {
+    text-align: center;
+    z-index: 3;
+  }
+  .island-icon {
+    font-size: 40px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+    animation: islandFloat 3s ease-in-out infinite;
+  }
+  @keyframes islandFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  .island-label {
+    background: rgba(255,255,255,0.9);
+    color: var(--dark);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 6px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .map-line {
+    position: absolute;
+    top: 50%;
+    left: 50px; right: 50px;
+    height: 3px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 2px;
+    transform: translateY(-50%);
+    overflow: visible;
+  }
+  .boat-anim {
+    position: absolute;
+    top: 50%; left: 0;
+    transform: translate(-50%,-50%);
+    font-size: 22px;
+    animation: boatTravel 4s ease-in-out infinite;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));
+  }
+  @keyframes boatTravel {
+    0% { left: 0; }
+    100% { left: 100%; }
+  }
+  .distance-label {
+    background: rgba(255,255,255,0.95);
+    color: var(--ocean);
+    font-weight: 800; font-size: 13px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-top: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+
+  /* STEP BOXES */
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .step-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: var(--sky);
+    border-radius: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .step-item.revealed {
+    background: linear-gradient(135deg, #e8f4fd, #caf0f8);
+    border-color: var(--ocean-light);
+  }
+  .step-item:hover:not(.revealed) {
+    border-color: var(--sand);
+    transform: translateX(4px);
+  }
+  .step-num {
+    width: 36px; height: 36px; min-width: 36px;
+    background: var(--ocean);
+    color: white;
+    border-radius: 50%;
+    font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,119,182,0.3);
+  }
+  .step-item.revealed .step-num {
+    background: var(--island-light);
+  }
+  .step-content { flex: 1; }
+  .step-title {
+    font-weight: 700; font-size: 14px; color: var(--dark);
+    margin-bottom: 4px;
+  }
+  .step-formula {
+    font-size: 13px; color: #555;
+  }
+  .step-reveal {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.5s ease, opacity 0.3s;
+    opacity: 0;
+  }
+  .step-item.revealed .step-reveal {
+    max-height: 300px; opacity: 1;
+    margin-top: 10px;
+  }
+  .formula-box {
+    background: white;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-family: monospace;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--dark);
+    border-left: 4px solid var(--ocean-light);
+    margin-top: 8px;
+  }
+  .formula-box .highlight { color: var(--coral); font-weight: 700; }
+  .formula-box .result { color: var(--island); font-weight: 800; font-size: 16px; }
+
+  .click-hint {
+    font-size: 11px; color: var(--ocean-light);
+    font-style: italic;
+    text-align: right; margin-top: 4px;
+  }
+
+  /* FORMULA CONCEPT */
+  .formula-concept {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 18px;
+    padding: 24px;
+    color: white;
+    text-align: center;
+    margin: 20px 0;
+  }
+  .formula-concept h3 {
+    font-family: 'Baloo 2', cursive;
+    font-size: 16px; color: var(--sand-light);
+    margin-bottom: 16px; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .formula-row {
+    display: flex; align-items: center;
+    justify-content: center; flex-wrap: wrap;
+    gap: 12px; margin-bottom: 12px;
+  }
+  .formula-chip {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-size: 14px; font-weight: 700;
+    transition: all 0.3s;
+  }
+  .formula-chip:hover {
+    background: rgba(0,180,216,0.3);
+    border-color: var(--ocean-light);
+    transform: scale(1.05);
+  }
+  .formula-chip.key { background: rgba(0,180,216,0.2); border-color: var(--ocean-light); }
+  .formula-op { font-size: 22px; color: var(--sand-light); font-weight: 900; }
+
+  /* QUIZ */
+  .quiz-question {
+    font-size: 16px; font-weight: 700;
+    color: var(--dark); margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .quiz-options {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .quiz-opt {
+    background: var(--sky);
+    border: 2px solid #e0e0e0;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: center;
+  }
+  .quiz-opt:hover:not(.disabled) {
+    border-color: var(--ocean);
+    background: #e8f4fd;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(0,119,182,0.2);
+  }
+  .quiz-opt.correct {
+    background: linear-gradient(135deg, #d4f8e8, #a8edca);
+    border-color: var(--island-light);
+    color: var(--island);
+  }
+  .quiz-opt.wrong {
+    background: linear-gradient(135deg, #ffe0e0, #ffc0c0);
+    border-color: var(--coral);
+    color: var(--coral);
+  }
+  .quiz-feedback {
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 14px; font-weight: 600;
+    display: none;
+    animation: fadeIn 0.4s;
+  }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.success {
+    background: linear-gradient(135deg, #d4f8e8, #a8edca);
+    color: var(--island);
+  }
+  .quiz-feedback.error {
+    background: linear-gradient(135deg, #ffe0e0, #ffc0c0);
+    color: var(--coral);
+  }
+
+  /* CALCULATOR */
+  .calc-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 500px) {
+    .calc-container { grid-template-columns: 1fr; }
+    .quiz-options { grid-template-columns: 1fr; }
+  }
+  .input-group {
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .input-group label {
+    font-size: 12px; font-weight: 700;
+    color: #666; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .input-group input, .input-group select {
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--dark);
+    background: white;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .input-group input:focus, .input-group select:focus {
+    border-color: var(--ocean);
+    box-shadow: 0 0 0 3px rgba(0,119,182,0.1);
+  }
+
+  .calc-result {
+    background: linear-gradient(135deg, #0077b6, #0096c7);
+    color: white;
+    border-radius: 14px;
+    padding: 18px 22px;
+    text-align: center;
+    min-height: 80px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px;
+  }
+  .calc-result .result-label { font-size: 12px; opacity: 0.8; letter-spacing: 1px; text-transform: uppercase; }
+  .calc-result .result-value { font-family: 'Baloo 2', cursive; font-size: 36px; font-weight: 800; }
+  .calc-result .result-unit { font-size: 13px; opacity: 0.85; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 28px;
+    border-radius: 50px;
+    border: none; cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 800;
+    transition: all 0.25s;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--ocean), var(--ocean-light));
+    color: white;
+    box-shadow: 0 4px 16px rgba(0,119,182,0.35);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,119,182,0.45);
+  }
+  .btn-secondary {
+    background: white;
+    color: var(--ocean);
+    border: 2px solid var(--ocean);
+  }
+  .btn-secondary:hover {
+    background: var(--ocean);
+    color: white;
+    transform: translateY(-2px);
+  }
+  .btn-success {
+    background: linear-gradient(135deg, var(--island), var(--island-light));
+    color: white;
+    box-shadow: 0 4px 16px rgba(45,106,79,0.35);
+  }
+  .btn-success:hover { transform: translateY(-2px); }
+
+  .btn-row {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    align-items: center; justify-content: space-between;
+    margin-top: 20px;
+  }
+
+  /* ACHIEVEMENT */
+  .achievement-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .achievement-card {
+    background: var(--sky);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+    border: 2px solid #e8e8e8;
+    opacity: 0.4;
+    filter: grayscale(1);
+    transition: all 0.5s;
+  }
+  .achievement-card.unlocked {
+    opacity: 1;
+    filter: none;
+    border-color: var(--sand);
+    background: linear-gradient(135deg, #fff8e1, #fff3cd);
+    animation: unlockPop 0.5s ease;
+  }
+  @keyframes unlockPop {
+    0% { transform: scale(0.8); }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+  .achievement-card .emoji { font-size: 30px; }
+  .achievement-card .name { font-size: 11px; font-weight: 700; color: var(--dark); margin-top: 6px; }
+
+  /* TABS */
+  .tab-nav {
+    display: flex; gap: 6px; margin-bottom: 20px;
+    overflow-x: auto; padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .tab-nav::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: 2px solid #e0e0e0;
+    background: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px; font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    color: #888;
+  }
+  .tab-btn.active {
+    background: var(--ocean);
+    border-color: var(--ocean);
+    color: white;
+    box-shadow: 0 3px 12px rgba(0,119,182,0.3);
+  }
+
+  /* SCORE DISPLAY */
+  .score-bar {
+    display: flex; align-items: center;
+    justify-content: flex-end; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .score-badge {
+    background: var(--sand-light);
+    color: var(--dark);
+    font-size: 13px; font-weight: 800;
+    padding: 6px 16px;
+    border-radius: 50px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  /* CELEBRATION */
+  .celebration {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 999;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    opacity: 0;
+    animation: confettiFall 1.5s ease forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-50px) rotate(0); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .card { padding: 20px; }
+    main { padding: 20px 14px 60px; }
+    header { padding: 16px 20px; }
+  }
+
+  .nav-dots {
+    display: flex; gap: 8px;
+    justify-content: center; margin-top: 12px;
+  }
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .nav-dot.active {
+    background: white;
+    width: 24px;
+    border-radius: 4px;
+  }
+
+  .tooltip {
+    position: relative; display: inline-block;
+  }
+  .tooltip .tip {
+    visibility: hidden; opacity: 0;
+    background: var(--dark);
+    color: white; font-size: 12px;
+    padding: 6px 12px; border-radius: 8px;
+    position: absolute; bottom: 130%; left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    transition: opacity 0.2s;
+    z-index: 100;
+  }
+  .tooltip:hover .tip { visibility: visible; opacity: 1; }
+
+  .wave-divider {
+    height: 40px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40'%3E%3Cpath d='M0 20 Q300 40 600 20 Q900 0 1200 20 L1200 40 L0 40Z' fill='rgba(0,119,182,0.08)'/%3E%3C/svg%3E");
+    margin: 10px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating bubbles bg -->
+<div class="float-bg" id="floatBg"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="badge">📐 Matematika Kelas 5-6 SD / SMP</div>
+  <h1>🗺️ Petualangan Skala Peta & Kecepatan</h1>
+  <p>Belajar matematika melalui kisah perjalanan nyata di Kepulauan Riau</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="nav-dots" id="navDots"></div>
+</header>
+
+<!-- CELEBRATION LAYER -->
+<div class="celebration" id="celebration"></div>
+
+<main>
+
+  <!-- SCORE BAR -->
+  <div class="score-bar">
+    <span class="score-badge">⭐ Poin: <span id="scoreDisplay">0</span></span>
+  </div>
+
+  <!-- ===== SECTION 1: STUDI KASUS ===== -->
+  <div class="section active" id="sec1">
+    <div class="card">
+      <div class="section-title"><span class="icon">📖</span> Studi Kasus</div>
+      <p class="subtitle">Baca cerita berikut dengan seksama, lalu kita selesaikan bersama!</p>
+
+      <div class="story-box">
+        Seorang wisatawan naik perahu motor dari <strong>Pelabuhan Sri Bintan Pura (Tanjungpinang)</strong> menuju <strong>Pulau Penyengat</strong>. Jarak antara Pelabuhan dan Pulau Penyengat pada peta adalah <strong>2 cm</strong>, dan skala peta <strong>1 : 100.000</strong>. Jika perahu motor melaju dengan kecepatan <strong>12 km/jam</strong>, berapa <strong>menit</strong> waktu yang dibutuhkan untuk sampai di Pulau Penyengat?
+      </div>
+
+      <div class="info-grid" style="margin-top: 24px;">
+        <div class="info-card">
+          <div class="emoji">📏</div>
+          <div class="label">Jarak di Peta</div>
+          <div class="value">2</div>
+          <div class="unit">cm</div>
+        </div>
+        <div class="info-card">
+          <div class="emoji">🗺️</div>
+          <div class="label">Skala Peta</div>
+          <div class="value">1:100.000</div>
+          <div class="unit">—</div>
+        </div>
+        <div class="info-card">
+          <div class="emoji">⚡</div>
+          <div class="label">Kecepatan</div>
+          <div class="value">12</div>
+          <div class="unit">km/jam</div>
+        </div>
+        <div class="info-card">
+          <div class="emoji">❓</div>
+          <div class="label">Ditanya</div>
+          <div class="value">Waktu</div>
+          <div class="unit">dalam menit</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="icon">🌊</span> Visualisasi Rute</div>
+      <div class="map-container">
+        <div class="map-inner">
+          <div class="map-islands">
+            <div class="island-point">
+              <div class="island-icon">🏙️</div>
+              <div class="island-label">Tanjungpinang</div>
+            </div>
+            <div class="map-line">
+              <div class="boat-anim">🚤</div>
+            </div>
+            <div class="island-point">
+              <div class="island-icon">🏝️</div>
+              <div class="island-label">P. Penyengat</div>
+            </div>
+          </div>
+          <div class="distance-label">🗺️ 2 cm di peta = ? km di dunia nyata</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <div></div>
+      <button class="btn btn-primary" onclick="goTo(2)">Pelajari Konsep →</button>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 2: KONSEP ===== -->
+  <div class="section" id="sec2">
+    <div class="card">
+      <div class="section-title"><span class="icon">💡</span> Konsep Kunci</div>
+      <p class="subtitle">Ada 3 konsep utama yang perlu kamu pahami</p>
+
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('tab-skala')">📐 Skala Peta</button>
+        <button class="tab-btn" onclick="showTab('tab-jarak')">📏 Jarak Nyata</button>
+        <button class="tab-btn" onclick="showTab('tab-waktu')">⏰ Waktu</button>
+      </div>
+
+      <div id="tab-skala">
+        <div class="formula-concept">
+          <h3>🗺️ Rumus Skala Peta</h3>
+          <div class="formula-row">
+            <div class="formula-chip key">Skala</div>
+            <div class="formula-op">=</div>
+            <div class="formula-chip">Jarak Peta</div>
+            <div class="formula-op">÷</div>
+            <div class="formula-chip">Jarak Nyata</div>
+          </div>
+          <div class="formula-row">
+            <div class="formula-chip" style="background:rgba(255,200,100,0.15); border-color: #ffd166;">
+              🎯 Jarak Nyata = Jarak Peta × Penyebut Skala
+            </div>
+          </div>
+        </div>
+        <div class="story-box" style="background: linear-gradient(135deg,#fff8e1,#ffecc5); border-left-color: #f4a261;">
+          <strong>Artinya:</strong> Skala 1:100.000 berarti setiap <strong>1 cm di peta</strong> mewakili <strong>100.000 cm (= 1 km)</strong> di dunia nyata.
+        </div>
+      </div>
+
+      <div id="tab-jarak" style="display:none;">
+        <div class="formula-concept">
+          <h3>📏 Menghitung Jarak Nyata</h3>
+          <div class="formula-row">
+            <div class="formula-chip key">Jarak Nyata</div>
+            <div class="formula-op">=</div>
+            <div class="formula-chip">Jarak Peta</div>
+            <div class="formula-op">×</div>
+            <div class="formula-chip">100.000</div>
+          </div>
+          <div class="formula-row">
+            <div class="formula-chip" style="background:rgba(100,200,150,0.15); border-color: #52b788;">
+              = 2 cm × 100.000 = 200.000 cm = <strong>2 km</strong>
+            </div>
+          </div>
+        </div>
+        <div class="info-grid">
+          <div class="info-card" style="background:#d4f8e8; border-color: #52b788;">
+            <div class="emoji">📏</div>
+            <div class="label">Jarak Nyata</div>
+            <div class="value" style="color: var(--island);">2</div>
+            <div class="unit">km</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-waktu" style="display:none;">
+        <div class="formula-concept">
+          <h3>⏰ Rumus Waktu</h3>
+          <div class="formula-row">
+            <div class="formula-chip key">Waktu</div>
+            <div class="formula-op">=</div>
+            <div class="formula-chip">Jarak</div>
+            <div class="formula-op">÷</div>
+            <div class="formula-chip">Kecepatan</div>
+          </div>
+          <div class="formula-row">
+            <div class="formula-chip" style="background:rgba(255,200,100,0.15); border-color: #ffd166;">
+              = 2 km ÷ 12 km/jam = 1/6 jam = <strong>10 menit</strong>
+            </div>
+          </div>
+        </div>
+        <div class="story-box" style="background: linear-gradient(135deg,#e8f4fd,#caf0f8);">
+          <strong>Ingat:</strong> 1 jam = 60 menit, jadi <strong>1/6 jam × 60 menit = 10 menit</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(1)">← Kembali</button>
+      <button class="btn btn-primary" onclick="goTo(3)">Langkah Penyelesaian →</button>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 3: PENYELESAIAN ===== -->
+  <div class="section" id="sec3">
+    <div class="card">
+      <div class="section-title"><span class="icon">🔢</span> Langkah Penyelesaian</div>
+      <p class="subtitle">Klik tiap langkah untuk membuka solusinya! 👆</p>
+
+      <div class="steps-list">
+        <div class="step-item" id="step1" onclick="revealStep('step1', 10)">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">📌 Identifikasi Data yang Diketahui</div>
+            <div class="step-formula">Tulis apa yang diketahui dan ditanya</div>
+            <div class="step-reveal">
+              <div class="formula-box">
+                <span class="highlight">Diketahui:</span><br>
+                • Jarak pada peta = 2 cm<br>
+                • Skala peta = 1 : 100.000<br>
+                • Kecepatan perahu = 12 km/jam<br><br>
+                <span class="highlight">Ditanya:</span><br>
+                • Waktu tempuh (dalam menit)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-item" id="step2" onclick="revealStep('step2', 15)">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">📐 Hitung Jarak Nyata</div>
+            <div class="step-formula">Gunakan rumus skala peta</div>
+            <div class="step-reveal">
+              <div class="formula-box">
+                Jarak Nyata = Jarak Peta × Penyebut Skala<br>
+                Jarak Nyata = 2 cm × 100.000<br>
+                Jarak Nyata = 200.000 cm<br><br>
+                Konversi ke km:<br>
+                Jarak Nyata = 200.000 ÷ 100.000<br>
+                <span class="result">Jarak Nyata = 2 km ✓</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-item" id="step3" onclick="revealStep('step3', 15)">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">⏱️ Hitung Waktu Tempuh</div>
+            <div class="step-formula">Gunakan rumus waktu = jarak ÷ kecepatan</div>
+            <div class="step-reveal">
+              <div class="formula-box">
+                Waktu = Jarak ÷ Kecepatan<br>
+                Waktu = 2 km ÷ 12 km/jam<br>
+                Waktu = 1/6 jam<br><br>
+                Konversi ke menit:<br>
+                Waktu = 1/6 × 60 menit<br>
+                <span class="result">Waktu = 10 menit ✓</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-item" id="step4" onclick="revealStep('step4', 20)">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">✅ Kesimpulan</div>
+            <div class="step-formula">Tulis jawaban akhir</div>
+            <div class="step-reveal">
+              <div class="formula-box" style="background: linear-gradient(135deg,#d4f8e8,#a8edca); border-left-color: var(--island);">
+                <strong>Jadi, waktu yang dibutuhkan perahu motor</strong><br>
+                <strong>dari Tanjungpinang ke Pulau Penyengat</strong><br>
+                <span class="result">adalah <u>10 MENIT</u> 🎉</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="click-hint">*Klik setiap langkah untuk membuka solusi dan mendapat poin</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(2)">← Kembali</button>
+      <button class="btn btn-primary" onclick="goTo(4)">Latihan Soal →</button>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 4: KUIS ===== -->
+  <div class="section" id="sec4">
+    <div class="card">
+      <div class="section-title"><span class="icon">🎯</span> Kuis Interaktif</div>
+      <p class="subtitle">Jawab pertanyaan berikut untuk menguji pemahamanmu!</p>
+
+      <div id="quizContainer"></div>
+    </div>
+
+    <div class="btn-row" id="quizNav">
+      <button class="btn btn-secondary" onclick="goTo(3)">← Kembali</button>
+      <button class="btn btn-primary" id="nextQuizBtn" onclick="nextQuiz()" style="display:none">Soal Berikutnya →</button>
+      <button class="btn btn-success" id="finishQuizBtn" onclick="goTo(5)" style="display:none">Selesai ✓</button>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 5: KALKULATOR ===== -->
+  <div class="section" id="sec5">
+    <div class="card">
+      <div class="section-title"><span class="icon">🧮</span> Kalkulator Skala Interaktif</div>
+      <p class="subtitle">Coba masukkan angka berbeda dan lihat hasilnya!</p>
+
+      <div class="calc-container">
+        <div class="input-group">
+          <label>Jarak di Peta (cm)</label>
+          <input type="number" id="inputJarakPeta" value="2" min="0.1" step="0.1" oninput="hitung()">
+        </div>
+        <div class="input-group">
+          <label>Skala (1 : ...)</label>
+          <input type="number" id="inputSkala" value="100000" min="1" oninput="hitung()">
+        </div>
+        <div class="input-group">
+          <label>Kecepatan (km/jam)</label>
+          <input type="number" id="inputKecepatan" value="12" min="0.1" step="0.1" oninput="hitung()">
+        </div>
+        <div class="input-group">
+          <label>Satuan Waktu</label>
+          <select id="inputSatuan" onchange="hitung()">
+            <option value="menit">Menit</option>
+            <option value="jam">Jam</option>
+            <option value="detik">Detik</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap:12px;">
+        <div class="calc-result" style="background: linear-gradient(135deg, #2d6a4f, #52b788);">
+          <div class="result-label">Jarak Nyata</div>
+          <div class="result-value" id="resultJarak">2</div>
+          <div class="result-unit">km</div>
+        </div>
+        <div class="calc-result">
+          <div class="result-label">Waktu Tempuh</div>
+          <div class="result-value" id="resultWaktu">10</div>
+          <div class="result-unit" id="resultSatuan">menit</div>
+        </div>
+      </div>
+
+      <div id="calcSteps" style="margin-top:16px;"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(4)">← Kembali</button>
+      <button class="btn btn-primary" onclick="goTo(6)">Pencapaian →</button>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 6: PENCAPAIAN ===== -->
+  <div class="section" id="sec6">
+    <div class="card card-ocean" style="text-align:center;">
+      <div style="font-size: 60px; margin-bottom: 14px;">🏆</div>
+      <h2 style="font-family: 'Baloo 2', cursive; font-size: 28px; margin-bottom: 6px;">Luar Biasa!</h2>
+      <p style="opacity:0.85; margin-bottom: 16px;">Kamu telah menyelesaikan semua materi!</p>
+      <div style="font-family: 'Baloo 2', cursive; font-size: 48px; font-weight: 900;">
+        <span id="finalScore">0</span>
+        <span style="font-size: 20px; opacity: 0.8;"> poin</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="icon">🎖️</span> Pencapaian Kamu</div>
+      <div class="achievement-grid" id="achievementGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="icon">📋</span> Ringkasan Materi</div>
+      <div class="steps-list">
+        <div class="step-item revealed" style="cursor:default;">
+          <div class="step-num">📐</div>
+          <div class="step-content">
+            <div class="step-title">Rumus Jarak Nyata</div>
+            <div class="formula-box">Jarak Nyata = Jarak Peta × Penyebut Skala</div>
+          </div>
+        </div>
+        <div class="step-item revealed" style="cursor:default;">
+          <div class="step-num">⏱️</div>
+          <div class="step-content">
+            <div class="step-title">Rumus Waktu</div>
+            <div class="formula-box">Waktu = Jarak ÷ Kecepatan</div>
+          </div>
+        </div>
+        <div class="step-item revealed" style="cursor:default;">
+          <div class="step-num">💡</div>
+          <div class="step-content">
+            <div class="step-title">Konversi Satuan</div>
+            <div class="formula-box">1 km = 100.000 cm &nbsp;|&nbsp; 1 jam = 60 menit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-primary" onclick="restart()">🔄 Ulangi dari Awal</button>
+      <button class="btn btn-secondary" onclick="goTo(4)">📝 Kuis Lagi</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ============ STATE ============
+let score = 0;
+let currentSection = 1;
+const totalSections = 6;
+let quizIndex = 0;
+let quizAnswered = false;
+let achievements = {
+  reader: false,
+  conceptMaster: false,
+  solver: false,
+  quizWinner: false,
+  calculator: false,
+  champion: false
+};
+
+// ============ QUIZ DATA ============
+const quizData = [
+  {
+    q: "Skala peta 1:100.000 berarti setiap 1 cm di peta mewakili berapa km di dunia nyata?",
+    opts: ["0,1 km", "1 km", "10 km", "100 km"],
+    ans: 1,
+    exp: "✅ Benar! 1 cm × 100.000 = 100.000 cm = 1 km"
+  },
+  {
+    q: "Jika jarak di peta 2 cm dan skala 1:100.000, berapakah jarak nyatanya?",
+    opts: ["1 km", "2 km", "20 km", "200 km"],
+    ans: 1,
+    exp: "✅ Benar! 2 cm × 100.000 = 200.000 cm = 2 km"
+  },
+  {
+    q: "Rumus untuk mencari waktu adalah...",
+    opts: ["Jarak × Kecepatan", "Kecepatan ÷ Jarak", "Jarak ÷ Kecepatan", "Jarak + Kecepatan"],
+    ans: 2,
+    exp: "✅ Benar! Waktu = Jarak ÷ Kecepatan"
+  },
+  {
+    q: "Perahu menempuh 2 km dengan kecepatan 12 km/jam. Berapa waktu tempuhnya dalam menit?",
+    opts: ["5 menit", "6 menit", "10 menit", "12 menit"],
+    ans: 2,
+    exp: "✅ Benar! 2÷12 = 1/6 jam = 1/6 × 60 = 10 menit"
+  },
+  {
+    q: "1/6 jam jika dikonversi ke menit adalah...",
+    opts: ["6 menit", "10 menit", "12 menit", "15 menit"],
+    ans: 1,
+    exp: "✅ Benar! 1/6 × 60 = 10 menit"
+  }
+];
+
+// ============ ACHIEVEMENTS DATA ============
+const achievementData = [
+  { key: 'reader', emoji: '📖', name: 'Pembaca Setia' },
+  { key: 'conceptMaster', emoji: '💡', name: 'Master Konsep' },
+  { key: 'solver', emoji: '🔢', name: 'Problem Solver' },
+  { key: 'quizWinner', emoji: '🎯', name: 'Juara Kuis' },
+  { key: 'calculator', emoji: '🧮', name: 'Kalkulator Hidup' },
+  { key: 'champion', emoji: '🏆', name: 'Juara Matematika' }
+];
+
+// ============ INIT ============
+function init() {
+  createBubbles();
+  createNavDots();
+  renderAchievements();
+  renderQuiz();
+  updateProgress();
+}
+
+function createBubbles() {
+  const container = document.getElementById('floatBg');
+  for (let i = 0; i < 12; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = Math.random() * 60 + 20;
+    b.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      animation-duration:${Math.random()*10+8}s;
+      animation-delay:${Math.random()*10}s;
+    `;
+    container.appendChild(b);
+  }
+}
+
+function createNavDots() {
+  const container = document.getElementById('navDots');
+  const labels = ['Kasus', 'Konsep', 'Solusi', 'Kuis', 'Kalkulator', 'Hasil'];
+  for (let i = 1; i <= totalSections; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot' + (i === 1 ? ' active' : '');
+    dot.id = `dot${i}`;
+    dot.title = labels[i-1];
+    dot.onclick = () => goTo(i);
+    container.appendChild(dot);
+  }
+}
+
+function renderAchievements() {
+  const grid = document.getElementById('achievementGrid');
+  grid.innerHTML = achievementData.map(a => `
+    <div class="achievement-card ${achievements[a.key] ? 'unlocked' : ''}" id="ach-${a.key}">
+      <div class="emoji">${a.emoji}</div>
+      <div class="name">${a.name}</div>
+    </div>
+  `).join('');
+}
+
+// ============ NAVIGATION ============
+function goTo(n) {
+  document.getElementById(`sec${currentSection}`).classList.remove('active');
+  document.getElementById(`dot${currentSection}`).classList.remove('active');
+  currentSection = n;
+  document.getElementById(`sec${n}`).classList.add('active');
+  document.getElementById(`dot${n}`).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateProgress();
+
+  // Unlock achievements
+  if (n === 1 && !achievements.reader) { unlock('reader', 5); }
+  if (n === 2 && !achievements.conceptMaster) { unlock('conceptMaster', 10); }
+  if (n === 5) {
+    hitung();
+    if (!achievements.calculator) { unlock('calculator', 10); }
+  }
+  if (n === 6) {
+    document.getElementById('finalScore').textContent = score;
+    if (!achievements.champion) { unlock('champion', 20); triggerCelebration(); }
+    renderAchievements();
+  }
+}
+
+function updateProgress() {
+  const pct = ((currentSection - 1) / (totalSections - 1)) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ============ TABS ============
+function showTab(id) {
+  ['tab-skala','tab-jarak','tab-waktu'].forEach(t => {
+    document.getElementById(t).style.display = t === id ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', ['tab-skala','tab-jarak','tab-waktu'][i] === id);
+  });
+}
+
+// ============ STEPS ============
+const stepRevealed = { step1: false, step2: false, step3: false, step4: false };
+function revealStep(id, pts) {
+  if (stepRevealed[id]) return;
+  stepRevealed[id] = true;
+  const el = document.getElementById(id);
+  el.classList.add('revealed');
+  addScore(pts);
+
+  if (Object.values(stepRevealed).every(Boolean) && !achievements.solver) {
+    unlock('solver', 15);
+  }
+}
+
+// ============ QUIZ ============
+function renderQuiz() {
+  const q = quizData[quizIndex];
+  if (!q) return;
+  quizAnswered = false;
+  document.getElementById('nextQuizBtn').style.display = 'none';
+  document.getElementById('finishQuizBtn').style.display = 'none';
+
+  document.getElementById('quizContainer').innerHTML = `
+    <div class="quiz-question">
+      <span style="color:var(--ocean);font-family:'Baloo 2',cursive;font-size:13px;">
+        Soal ${quizIndex+1} dari ${quizData.length}
+      </span><br>
+      ${q.q}
+    </div>
+    <div class="quiz-options">
+      ${q.opts.map((opt, i) => `
+        <button class="quiz-opt" id="opt${i}" onclick="answerQuiz(${i})">${opt}</button>
+      `).join('')}
+    </div>
+    <div class="quiz-feedback" id="qFeedback"></div>
+  `;
+}
+
+function answerQuiz(chosen) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = quizData[quizIndex];
+  const feedback = document.getElementById('qFeedback');
+  const opts = document.querySelectorAll('.quiz-opt');
+
+  opts.forEach(o => o.classList.add('disabled'));
+  opts[q.ans].classList.add('correct');
+
+  if (chosen === q.ans) {
+    opts[chosen].classList.add('correct');
+    feedback.textContent = q.exp;
+    feedback.className = 'quiz-feedback show success';
+    addScore(20);
+  } else {
+    opts[chosen].classList.add('wrong');
+    feedback.innerHTML = `❌ Belum tepat. Jawaban benar: <strong>${q.opts[q.ans]}</strong><br>${q.exp}`;
+    feedback.className = 'quiz-feedback show error';
+  }
+
+  if (quizIndex < quizData.length - 1) {
+    document.getElementById('nextQuizBtn').style.display = 'inline-flex';
+  } else {
+    document.getElementById('finishQuizBtn').style.display = 'inline-flex';
+    if (!achievements.quizWinner) unlock('quizWinner', 15);
+  }
+}
+
+function nextQuiz() {
+  quizIndex++;
+  renderQuiz();
+}
+
+// ============ CALCULATOR ============
+function hitung() {
+  const jarakPeta = parseFloat(document.getElementById('inputJarakPeta').value) || 0;
+  const skala = parseFloat(document.getElementById('inputSkala').value) || 1;
+  const kecepatan = parseFloat(document.getElementById('inputKecepatan').value) || 1;
+  const satuan = document.getElementById('inputSatuan').value;
+
+  const jarakNyataCm = jarakPeta * skala;
+  const jarakNyataKm = jarakNyataCm / 100000;
+  const waktuJam = jarakNyataKm / kecepatan;
+
+  let waktuDisplay, satuanLabel;
+  if (satuan === 'menit') {
+    waktuDisplay = (waktuJam * 60).toFixed(1);
+    satuanLabel = 'menit';
+  } else if (satuan === 'detik') {
+    waktuDisplay = (waktuJam * 3600).toFixed(0);
+    satuanLabel = 'detik';
+  } else {
+    waktuDisplay = waktuJam.toFixed(2);
+    satuanLabel = 'jam';
+  }
+
+  document.getElementById('resultJarak').textContent = jarakNyataKm.toFixed(2);
+  document.getElementById('resultWaktu').textContent = waktuDisplay;
+  document.getElementById('resultSatuan').textContent = satuanLabel;
+
+  document.getElementById('calcSteps').innerHTML = `
+    <div class="formula-box">
+      <strong>Langkah Perhitungan:</strong><br>
+      1. Jarak Nyata = ${jarakPeta} cm × ${skala.toLocaleString()} = ${jarakNyataCm.toLocaleString()} cm = <strong>${jarakNyataKm.toFixed(2)} km</strong><br>
+      2. Waktu = ${jarakNyataKm.toFixed(2)} km ÷ ${kecepatan} km/jam = ${waktuJam.toFixed(4)} jam<br>
+      3. Konversi: ${waktuJam.toFixed(4)} jam = <strong>${waktuDisplay} ${satuanLabel}</strong>
+    </div>
+  `;
+}
+
+// ============ SCORE & ACHIEVEMENTS ============
+function addScore(pts) {
+  score += pts;
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('finalScore').textContent = score;
+}
+
+function unlock(key, pts) {
+  if (achievements[key]) return;
+  achievements[key] = true;
+  addScore(pts);
+  const el = document.getElementById(`ach-${key}`);
+  if (el) el.classList.add('unlocked');
+  showToast(achievementData.find(a=>a.key===key));
+}
+
+function showToast(ach) {
+  if (!ach) return;
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, #0077b6, #0096c7);
+    color: white; padding: 12px 24px; border-radius: 50px;
+    font-weight: 700; font-size: 14px; z-index: 9999;
+    box-shadow: 0 8px 24px rgba(0,119,182,0.4);
+    animation: slideUp 0.4s ease, fadeOut 0.4s 2s forwards;
+  `;
+  const styleTag = document.createElement('style');
+  styleTag.textContent = `
+    @keyframes slideUp { from { transform: translateX(-50%) translateY(20px); opacity:0; } to { transform: translateX(-50%) translateY(0); opacity:1; } }
+    @keyframes fadeOut { to { opacity:0; transform: translateX(-50%) translateY(-10px); } }
+  `;
+  document.head.appendChild(styleTag);
+  toast.textContent = `${ach.emoji} Achievement: ${ach.name}!`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+// ============ CELEBRATION ============
+function triggerCelebration() {
+  const layer = document.getElementById('celebration');
+  const colors = ['#ffd166','#06d6a0','#118ab2','#ef476f','#f4a261','#52b788'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const size = Math.random() * 12 + 6;
+      el.style.cssText = `
+        left: ${Math.random()*100}%;
+        top: -20px;
+        width: ${size}px;
+        height: ${size}px;
+        background: ${color};
+        border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+        animation-delay: ${Math.random()*0.5}s;
+        animation-duration: ${Math.random()*1+1}s;
+      `;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 2000);
+    }, i * 30);
+  }
+}
+
+// ============ RESTART ============
+function restart() {
+  score = 0;
+  quizIndex = 0;
+  quizAnswered = false;
+  Object.keys(achievements).forEach(k => achievements[k] = false);
+  Object.keys(stepRevealed).forEach(k => stepRevealed[k] = false);
+  document.querySelectorAll('.step-item').forEach(el => el.classList.remove('revealed'));
+  document.getElementById('scoreDisplay').textContent = 0;
+  renderQuiz();
+  renderAchievements();
+  goTo(1);
+}
+
+// ============ BOOT ============
+init();
+</script>
+</body>
+</html>
